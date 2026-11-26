@@ -33,6 +33,30 @@
         }
     });
 
+    // Mapfeelタブをリロードした場合（https://scrapbox.io/?mapfeel=PROJECT&loc=N..E..Z..）
+    // 同じタブで同じ位置から地図を開き直す
+    var qs = new URLSearchParams(location.search);
+    var mfProject = qs.get('mapfeel');
+    if (mfProject) {
+        var loc = null;
+        var m = (qs.get('loc') || '').match(/([NS])([\d\.]+),?([EW])([\d\.]+),?(Z([\d\.]+))?/);
+        if (m) {
+            loc = {
+                lat: Number(m[2]) * (m[1] == 'N' ? 1 : -1),
+                lng: Number(m[4]) * (m[3] == 'E' ? 1 : -1),
+                zoom: m[6] ? Number(m[6]) : 12
+            };
+        }
+        chrome.runtime.sendMessage({
+            action: 'launch',
+            project: mfProject,
+            displayName: mfProject,
+            currentPage: null,
+            loc: loc,
+            reuseTab: true
+        });
+    }
+
     function sendLaunch() {
         var path = location.pathname;
         var pmatch = path.match(/^\/([^\/]+)/);

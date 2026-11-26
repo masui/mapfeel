@@ -300,6 +300,8 @@ map.on('dragend', () => {
     imageStartIndex = 0
     sortData(data)
     showData(data)
+
+    history.replaceState(state,null,`?loc=${locstr()}`)
 });
 
 // 上下カーソル移動キー

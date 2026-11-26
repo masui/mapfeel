@@ -9,6 +9,7 @@
     var displayName = params.displayName;
     var data = params.validData;
     var currentPageEntry = params.currentPageEntry;
+    var initialLoc = params.loc; // {lat, lng, zoom} (URLの?loc=から復元)
 
     // Leafletマーカー画像のパス設定
     L.Icon.Default.imagePath = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/';
@@ -209,6 +210,17 @@
         }
     }
 
+    function locstr() {
+        return (curpos.lat > 0 ? 'N' + curpos.lat.toFixed(5) : 'S' + (-curpos.lat).toFixed(5))
+            + (curpos.lng > 0 ? 'E' + curpos.lng.toFixed(5) : 'W' + (-curpos.lng).toFixed(5))
+            + 'Z' + map.getZoom();
+    }
+
+    // 現在位置をURLに反映（リロードすると同じ位置で開き直す）
+    function updateURL() {
+        history.replaceState(history.state, '', '/?mapfeel=' + encodeURIComponent(proj) + '&loc=' + locstr());
+    }
+
     function start(lat, lng, zoom) {
         curpos.lat = lat;
         curpos.lng = lng;
@@ -226,6 +238,7 @@
             imageStartIndex = 0;
             sortData(data);
             showData(data);
+            updateURL();
         });
 
         $(window).keydown(function(ev) {
@@ -255,7 +268,9 @@
         });
     }
 
-    if (currentPageEntry) {
+    if (initialLoc) {
+        start(initialLoc.lat, initialLoc.lng, initialLoc.zoom);
+    } else if (currentPageEntry) {
         start(currentPageEntry.pos.lat, currentPageEntry.pos.lng, 16);
         imageSize = 400;
         setImages(imageSize);

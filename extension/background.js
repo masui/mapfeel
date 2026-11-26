@@ -77,7 +77,7 @@ function getValidData(data) {
 // content.jsからのメッセージを処理
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (message.action === 'launch') {
-        handleLaunch(message);
+        handleLaunch(message, sender);
         return;
     }
     if (message.action === 'fetch') {
@@ -92,7 +92,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     }
 });
 
-async function handleLaunch(params) {
+async function handleLaunch(params, sender) {
     var project = params.project;
     var displayName = params.displayName;
     var currentPage = params.currentPage;
@@ -137,17 +137,23 @@ async function handleLaunch(params) {
         }
 
         // 新しいタブを開く
-        var tab = await chrome.tabs.create({ url: 'https://scrapbox.io/' });
+        var tab;
+        if (params.reuseTab && sender && sender.tab) {
+            // リロードされたMapfeelタブをそのまま使う（読み込み済み）
+            tab = sender.tab;
+        } else {
+            tab = await chrome.tabs.create({ url: 'https://scrapbox.io/' });
 
-        // タブの読み込み完了を待つ
-        await new Promise(function(resolve) {
-            chrome.tabs.onUpdated.addListener(function listener(tabId, info) {
-                if (tabId === tab.id && info.status === 'complete') {
-                    chrome.tabs.onUpdated.removeListener(listener);
-                    resolve();
-                }
+            // タブの読み込み完了を待つ
+            await new Promise(function(resolve) {
+                chrome.tabs.onUpdated.addListener(function listener(tabId, info) {
+                    if (tabId === tab.id && info.status === 'complete') {
+                        chrome.tabs.onUpdated.removeListener(listener);
+                        resolve();
+                    }
+                });
             });
-        });
+        }
 
         // CSSを注入
         await chrome.scripting.insertCSS({ target: { tabId: tab.id }, files: ['leaflet.css'] });
@@ -162,7 +168,7 @@ async function handleLaunch(params) {
         await chrome.scripting.executeScript({
             target: { tabId: tab.id },
             func: function(data) { window.__mapfeelData = data; },
-            args: [{ project: project, displayName: displayName, validData: validData, currentPageEntry: currentPageEntry }]
+            args: [{ project: project, displayName: displayName, validData: validData, currentPageEntry: currentPageEntry, loc: params.loc || null }]
         });
 
         // jQuery注入
