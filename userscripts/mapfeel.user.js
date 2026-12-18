@@ -51,7 +51,7 @@
             var pageTitle = encodeURIComponent(currentPage.replace(/ /g, '_'));
             GM_xmlhttpRequest({
                 method: 'GET',
-                url: 'https://scrapbox.io/api/pages/' + project + '/' + pageTitle,
+                url: 'https://scrapbox.io/api/pages/v2/' + project + '/' + pageTitle,
                 onload: function(response) {
                     var currentPageEntry = null;
                     if (response.status === 200) {

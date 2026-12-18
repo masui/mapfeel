@@ -102,7 +102,7 @@ async function handleLaunch(params, sender) {
     if (currentPage) {
         try {
             var pageTitle = encodeURIComponent(currentPage.replace(/ /g, '_'));
-            var pageData = await fetchJSON('https://scrapbox.io/api/pages/' + project + '/' + pageTitle);
+            var pageData = await fetchJSON('https://scrapbox.io/api/pages/v2/' + project + '/' + pageTitle);
             var pos = null;
             var descs = [];
             pageData.lines.forEach(function(line) {
